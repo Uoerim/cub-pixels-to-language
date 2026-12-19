@@ -1,4 +1,3 @@
-"""Task 2.1: grayscale -> colour with the Milestone 1 encoder as U-Net backbone."""
 import json
 from pathlib import Path
 

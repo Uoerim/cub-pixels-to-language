@@ -1,4 +1,3 @@
-"""Task 2.2: frozen encoder -> autoregressive caption decoder."""
 import json
 from functools import partial
 from pathlib import Path
@@ -91,7 +90,6 @@ def load_captioner(path, device="cpu"):
 
 
 def nearest_neighbour_captions(train_features, train_records, test_features, k=5):
-    """Retrieval baseline (Devlin et al., 2015 style): consensus caption of the k nearest training images."""
     def pooled(x):
         v = torch.from_numpy(np.asarray(x, dtype=np.float32)).mean((2, 3))
         return F.normalize(v, dim=1)

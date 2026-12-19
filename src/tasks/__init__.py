@@ -1,4 +1,3 @@
-"""CLI dispatch for the Milestone 2 tasks (colorization and captioning) and the end-to-end demo."""
 import json
 from pathlib import Path
 
@@ -53,7 +52,6 @@ def baseline_command(args):
 
 
 def demo_command(args):
-    """Run all three tasks on one photograph and save a single summary figure."""
     import matplotlib
 
     matplotlib.use("Agg")

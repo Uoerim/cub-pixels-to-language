@@ -1,9 +1,3 @@
-"""Grayscale/colour pairs in CIE Lab space.
-
-The L (lightness) channel is the grayscale input; the a/b chroma channels are
-the target. Predicting only chroma keeps the input structure intact and makes
-the loss focus on colour instead of re-learning brightness.
-"""
 import numpy as np
 import torch
 from torch.utils.data import Dataset
@@ -16,7 +10,6 @@ _WHITE = torch.tensor([0.950456, 1.0, 1.088754])
 
 
 def rgb_to_lab(rgb):
-    """rgb: [..., 3, H, W] in [0, 1] -> Lab with L in [0, 100]."""
     linear = torch.where(rgb > 0.04045, ((rgb + 0.055) / 1.055) ** 2.4, rgb / 12.92)
     xyz = torch.einsum("ij,...jhw->...ihw", _XYZ.to(rgb), linear) / _WHITE.to(rgb)[:, None, None]
     f = torch.where(xyz > 0.008856, xyz.clamp(min=1e-8) ** (1 / 3), 7.787 * xyz + 16 / 116)
@@ -37,7 +30,6 @@ def lab_to_rgb(lab):
 
 
 def lightness_to_input(lightness):
-    """L in [0, 100] -> 3-channel ImageNet-normalised grayscale, as the encoder expects."""
     gray = (lightness / 100).expand(*lightness.shape[:-3], 3, *lightness.shape[-2:])
     mean = torch.tensor(IMAGENET_MEAN).to(gray)[:, None, None]
     std = torch.tensor(IMAGENET_STD).to(gray)[:, None, None]
@@ -45,7 +37,6 @@ def lightness_to_input(lightness):
 
 
 class ColorizationDataset(Dataset):
-    """Wraps a uint8 [N, S, S, 3] array; returns (L, ab/110) tensors."""
 
     def __init__(self, images, crop=None, train=False):
         self.images = images

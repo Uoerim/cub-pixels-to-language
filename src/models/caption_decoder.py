@@ -1,12 +1,3 @@
-"""Caption decoders over a frozen visual encoder's spatial feature map.
-
-Both decoders share one interface so the trainer and beam search do not care
-which one is used:
-
-* ``forward(features, tokens) -> logits`` (teacher forcing);
-* ``init_state(features)`` / ``step(state, last_tokens) -> (log_probs, state)``;
-* ``reorder(state, index)`` selects beams.
-"""
 import math
 
 import torch
@@ -15,7 +6,6 @@ from torch import nn
 
 
 def flatten_features(features):
-    """[B, C, H, W] -> [B, H*W, C] region vectors."""
     return features.flatten(2).transpose(1, 2)
 
 
@@ -66,7 +56,6 @@ class TransformerCaptioner(nn.Module):
 
 
 class AttentionLSTMCaptioner(nn.Module):
-    """Show, Attend and Tell style soft-attention LSTM decoder."""
 
     def __init__(self, vocab_size, feature_dim=512, embed_dim=256, hidden=512, attention_dim=256, dropout=0.3, **_):
         super().__init__()
@@ -130,7 +119,6 @@ def build_decoder(kind, vocab_size, **kwargs):
 
 @torch.no_grad()
 def beam_search(model, features, bos, eos, beam_size=3, max_len=30, length_penalty=0.7):
-    """Batched beam search. beam_size=1 is greedy decoding. Returns token lists."""
     batch = features.shape[0]
     features = features.repeat_interleave(beam_size, dim=0)
     state = model.init_state(features, bos)

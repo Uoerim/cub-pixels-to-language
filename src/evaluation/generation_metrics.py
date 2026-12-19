@@ -1,4 +1,3 @@
-"""Metrics for colorization (PSNR, MAE, SSIM) and captioning (BLEU, ROUGE-L, CIDEr-D)."""
 import math
 from collections import Counter
 
@@ -6,20 +5,16 @@ import torch
 import torch.nn.functional as F
 
 
-# ---------------------------------------------------------------- colorization
 def psnr(prediction, target):
-    """Per-image PSNR in dB for RGB tensors in [0, 1]; higher is better."""
     mse = (prediction - target).pow(2).flatten(1).mean(1).clamp(min=1e-10)
     return 10 * torch.log10(1.0 / mse)
 
 
 def mae(prediction, target):
-    """Per-image mean absolute error on the 0-255 RGB scale; lower is better."""
     return (prediction - target).abs().flatten(1).mean(1) * 255
 
 
 def ssim(prediction, target, window=11, sigma=1.5):
-    """Per-image mean SSIM over RGB channels with a Gaussian window."""
     coords = torch.arange(window, dtype=prediction.dtype, device=prediction.device) - window // 2
     g = torch.exp(-(coords ** 2) / (2 * sigma ** 2))
     g = (g / g.sum())
@@ -34,16 +29,11 @@ def ssim(prediction, target, window=11, sigma=1.5):
     return value.flatten(1).mean(1)
 
 
-# ---------------------------------------------------------------- captioning
 def _ngrams(words, n):
     return Counter(tuple(words[i:i + n]) for i in range(len(words) - n + 1))
 
 
 def corpus_bleu(hypotheses, references, max_n=4):
-    """Corpus BLEU-1..max_n (Papineni et al., 2002), closest-reference brevity penalty.
-
-    hypotheses: list[str]; references: list[list[str]]. Returns {"bleu1": ..}, in [0, 100].
-    """
     matches, totals = [0] * max_n, [0] * max_n
     hyp_len = ref_len = 0
     for hypothesis, refs in zip(hypotheses, references):
@@ -79,7 +69,6 @@ def _lcs(a, b):
 
 
 def rouge_l(hypotheses, references, beta=1.2):
-    """Mean sentence ROUGE-L F-score (COCO-caption convention), in [0, 100]."""
     scores = []
     for hypothesis, refs in zip(hypotheses, references):
         hyp = hypothesis.split()
@@ -95,7 +84,6 @@ def rouge_l(hypotheses, references, beta=1.2):
 
 
 def cider_d(hypotheses, references, n=4, sigma=6.0):
-    """CIDEr-D (Vedantam et al., 2015) with document frequencies from the references."""
     def vectors(words):
         return [_ngrams(words, k) for k in range(1, n + 1)]
 

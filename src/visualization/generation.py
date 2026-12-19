@@ -31,7 +31,6 @@ def save_generation_curves(history, output_dir, prefix):
 
 
 def save_colorization_grid(gray, predicted, target, path, scores=None, title="Grayscale input / prediction / ground truth"):
-    """gray, predicted, target: lists of HxWx3 arrays in [0, 1]."""
     rows = len(gray)
     figure, axes = plt.subplots(rows, 3, figsize=(7.5, 2.6 * rows))
     axes = axes.reshape(rows, 3)
@@ -68,7 +67,6 @@ def save_caption_grid(images, generated, references, path, columns=3):
 
 
 def save_attention_map(image, words, weights, path, grid):
-    """weights: [len(words), grid*grid] attention from the LSTM decoder."""
     import numpy as np
     from PIL import Image
 

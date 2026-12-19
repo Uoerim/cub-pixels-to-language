@@ -1,17 +1,3 @@
-"""One-pass image cache shared by the Milestone 2 tasks.
-
-Decoding JPEGs from the Hugging Face records dominates CPU time, so every image
-is decoded once and stored as:
-
-* ``images_<split>.npy``  uint8 [N, S, S, 3] colour crops for colorization;
-* ``features_<split>.npy`` float16 [N, C, 7, 7] frozen-encoder feature maps for
-  captioning (the encoder is never trained by the captioning task);
-* ``meta_<split>.json``    labels, ids, file names and cleaned captions.
-
-The train/val split is the same seeded, stratified 15% holdout used for
-classification, so no colorization or captioning model sees validation or
-official test images during training.
-"""
 import json
 import time
 from pathlib import Path

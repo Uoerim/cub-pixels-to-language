@@ -1,4 +1,3 @@
-"""U-Net colorizer whose contracting path is the Milestone 1 ResNet encoder."""
 import torch
 import torch.nn.functional as F
 from torch import nn
@@ -22,19 +21,13 @@ class UpBlock(nn.Module):
 
 
 class ColorizationUNet(nn.Module):
-    """Input: ImageNet-normalised 3-channel grayscale. Output: ab / 110 in [-1, 1].
-
-    ``encoder`` is any ResNet-style ``BaseEncoder`` whose ``features`` is
-    [conv1, bn1, relu, maxpool, layer1, layer2, layer3, layer4]. Swapping the
-    encoder (scratch CNN, other backbone) needs no change to the training loop.
-    """
 
     def __init__(self, encoder, freeze_stages=2):
         super().__init__()
         f = encoder.features
-        self.stem = nn.Sequential(f[0], f[1], f[2])        # /2, 64
+        self.stem = nn.Sequential(f[0], f[1], f[2])
         self.pool = f[3]
-        self.stages = nn.ModuleList([f[4], f[5], f[6], f[7]])  # /4 64, /8 128, /16 256, /32 512
+        self.stages = nn.ModuleList([f[4], f[5], f[6], f[7]])
         channels = [64, 64, 128, 256, 512]
         if encoder.feature_dim != 512:
             raise ValueError("ColorizationUNet expects a ResNet-18/34 style encoder (512 output channels).")

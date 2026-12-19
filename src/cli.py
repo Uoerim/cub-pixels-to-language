@@ -124,7 +124,7 @@ def gradcam_command(args):
 
 
 def register_extension_commands(subparsers):
-    for module_name in ("src.data.eda", "src.training.tuning", "src.evaluation.metrics", "src.data.cache", "src.tasks"):
+    for module_name in ("src.data.eda", "src.training.tuning", "src.evaluation.metrics", "src.data.cache", "src.tasks", "src.gui"):
         try:
             module = import_module(module_name)
         except ModuleNotFoundError as error:

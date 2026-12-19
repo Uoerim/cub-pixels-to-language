@@ -1,10 +1,3 @@
-"""Task-agnostic training loop for the Milestone 2 generative tasks.
-
-Template Method: ``GenerationTrainer.fit`` owns epochs, AMP, scheduling,
-checkpointing and MLflow tracking (via the Milestone 1 ``ExperimentTracker``);
-a task supplies a ``TaskAdapter`` with ``loss(model, batch)`` and
-``validate(model, loader)``. Colorization and captioning differ only there.
-"""
 import hashlib
 import json
 import math

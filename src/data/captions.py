@@ -1,4 +1,3 @@
-"""Caption vocabulary and (frozen feature, caption) pairs."""
 import json
 from collections import Counter
 
@@ -58,7 +57,6 @@ class Vocabulary:
 
 
 class CaptionDataset(Dataset):
-    """One item per (image, caption) pair; features are frozen encoder maps."""
 
     def __init__(self, features, records, vocab, max_len=32):
         self.features = features
