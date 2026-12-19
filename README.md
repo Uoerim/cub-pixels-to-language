@@ -112,3 +112,32 @@ python -m pip check
 The supplied production configurations require MLflow. Each run records hyperparameters, epoch metrics, training curves, run IDs, and checkpoint references. JSON/CSV logs are also saved locally. Set `mlflow_required: false` in a configuration to allow local logging when MLflow is unavailable.
 
 Detailed methodology, measured results, metric explanations, limitations, and run IDs are in [docs/milestone1.md](docs/milestone1.md). Dataset findings and preprocessing decisions are in [docs/data_findings.md](docs/data_findings.md).
+
+## Milestone 2: colorization and captioning
+
+Both tasks reuse the selected Milestone 1 encoder (`artifacts/models/transfer_tuned.pth`, ResNet-18 fine-tuned on CUB). Every image is decoded once (`prepare`). That step caches 144 px colour crops for colorization and frozen 7x7x512 encoder feature maps for captioning. It uses the same cleaned, stratified train/val split as Milestone 1 and the full official test split.
+
+One-shot GPU run (Colab/Kaggle T4, about 25 minutes; `EPOCHS=3` makes it quicker):
+
+```bash
+bash scripts/run_milestone2.sh
+```
+
+Individual commands:
+
+```bash
+python -m src.cli prepare --config configs/prepare.yaml
+python -m src.cli train --task colorization --config configs/color_unet.yaml
+python -m src.cli train --task caption --config configs/caption_transformer.yaml
+python -m src.cli train --task caption --config configs/caption_lstm.yaml
+python -m src.cli evaluate --task colorization --checkpoint artifacts/models/colorization_unet.pth
+python -m src.cli evaluate --task caption --checkpoint artifacts/models/caption_transformer.pth --beam_size 3
+python -m src.cli baseline --task caption --split test
+python -m src.cli predict --task colorization --image path/to/bird.jpg --checkpoint artifacts/models/colorization_unet.pth
+python -m src.cli predict --task caption --image path/to/bird.jpg --checkpoint artifacts/models/caption_transformer.pth
+python -m src.cli demo --image path/to/bird.jpg
+```
+
+- **Colorization (Task 2.1):** a U-Net in CIE Lab space. The grayscale L channel goes into the ResNet-18 encoder, a 4-stage decoder with skip connections predicts the a/b chroma channels, and the loss is Smooth-L1. There are three encoder variants: classifier-initialised with the stem and layer1 frozen (main model), the fully frozen classifier encoder, and ImageNet-initialised. Metrics are PSNR, MAE and SSIM, compared against a grayscale (zero-chroma) baseline.
+- **Captioning (Task 2.2):** the encoder is frozen. It produces 49 region vectors, which feed either a 3-layer Transformer decoder or a soft-attention LSTM (Show, Attend and Tell). Decoding is autoregressive with greedy or beam search. Metrics are BLEU-1..4, ROUGE-L and CIDEr-D, with nearest-neighbour retrieval, constant-caption and human leave-one-out baselines.
+- **Tracking:** runs are logged to MLflow (`cub-colorization`, `cub-captioning` experiments in `outputs/mlflow.db`).

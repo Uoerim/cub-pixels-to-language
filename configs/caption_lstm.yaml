@@ -1,0 +1,26 @@
+task: caption
+model_type: caption_lstm
+run_name: caption_lstm
+decoder: lstm
+decoder_kwargs: {embed_dim: 256, hidden: 512, attention_dim: 256, dropout: 0.3}
+min_freq: 5
+max_len: 32
+generate_len: 30
+label_smoothing: 0.1
+batch_size: 128
+lr: 0.001
+weight_decay: 0.0001
+epochs: 10
+feature_size: 224
+save_dir: outputs/captioning/lstm
+mlflow_experiment: cub-captioning
+cache_dir_m2: outputs/cache
+encoder_checkpoint: artifacts/models/transfer_tuned.pth
+backbone: resnet18
+device: auto
+num_workers: 2
+seed: 42
+mlflow: true
+mlflow_required: false
+mlflow_tracking_uri: sqlite:///outputs/mlflow.db
+amp: true

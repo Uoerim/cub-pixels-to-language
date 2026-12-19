@@ -1,0 +1,14 @@
+# Decode every image once: 144px colour crops (colorization) + frozen 7x7x512 encoder maps (captioning)
+task: classification
+encoder_checkpoint: artifacts/models/transfer_tuned.pth
+cache_out: outputs/cache
+color_size: 144
+feature_size: 224
+batch_size: 64
+num_threads: 8
+cache_dir: .cache/huggingface/datasets
+train_revision: bd3988995e6db193427255abdebd522afe24ce76
+test_revision: 82447a42c5e05c7fe21cd36accfdf399148e8668
+data_manifest: configs/cleaning_manifest.json
+val_split: 0.15
+seed: 42

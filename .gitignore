@@ -10,3 +10,7 @@ wandb/
 .env
 .cache/
 .pytest_cache/
+data_parquet/
+.venv-arm/
+m2_results.zip
+m2_models.zip

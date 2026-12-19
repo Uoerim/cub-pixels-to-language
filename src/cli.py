@@ -5,14 +5,16 @@ from pathlib import Path
 
 import yaml
 
+TASKS = ("classification", "colorization", "caption")
+
 
 def load_config(path):
     with Path(path).open(encoding="utf-8") as handle:
         config = yaml.safe_load(handle)
     if not isinstance(config, dict):
         raise ValueError("The configuration must contain a YAML mapping.")
-    if config.get("task", "classification") != "classification":
-        raise ValueError("This milestone supports the classification task.")
+    if config.get("task", "classification") not in TASKS:
+        raise ValueError(f"Unknown task; choose from {TASKS}.")
     return config
 
 
@@ -43,6 +45,11 @@ def load_model_checkpoint(path, config=None, device_name=None):
 
 def train_command(args):
     import torch
+
+    if args.task != "classification":
+        from src.tasks import run_train
+
+        return run_train(args)
 
     from src.data import build_dataloaders
     from src.models import build_model
@@ -76,6 +83,10 @@ def predict_command(args):
 
     from src.data import build_transforms
 
+    if args.task != "classification":
+        from src.tasks import run_predict
+
+        return run_predict(args)
     if args.top_k < 1:
         raise ValueError("top_k must be positive.")
     config = load_config(args.config) if args.config else None
@@ -113,7 +124,7 @@ def gradcam_command(args):
 
 
 def register_extension_commands(subparsers):
-    for module_name in ("src.data.eda", "src.training.tuning", "src.evaluation.metrics"):
+    for module_name in ("src.data.eda", "src.training.tuning", "src.evaluation.metrics", "src.data.cache", "src.tasks"):
         try:
             module = import_module(module_name)
         except ModuleNotFoundError as error:
@@ -126,16 +137,18 @@ def register_extension_commands(subparsers):
 
 
 def build_parser():
-    parser = argparse.ArgumentParser(description="CUB classification training and explainability")
+    parser = argparse.ArgumentParser(description="From Pixels to Language: CUB classification, colorization and captioning")
     subparsers = parser.add_subparsers(dest="command", required=True)
     train = subparsers.add_parser("train", help="Train a classification model")
-    train.add_argument("--task", choices=["classification"], default="classification")
+    train.add_argument("--task", choices=TASKS, default="classification")
     train.add_argument("--config", required=True)
     train.add_argument("--device", default=None)
     train.add_argument("--epochs", type=int)
     train.set_defaults(handler=train_command)
     predict = subparsers.add_parser("predict", help="Predict a bird class from an image")
-    predict.add_argument("--task", choices=["classification"], default="classification")
+    predict.add_argument("--task", choices=TASKS, default="classification")
+    predict.add_argument("--output", help="Colorization: where to save the colorized image")
+    predict.add_argument("--beam_size", type=int, default=3, help="Captioning beam width (1 = greedy)")
     predict.add_argument("--image", required=True)
     predict.add_argument("--checkpoint", required=True)
     predict.add_argument("--config")

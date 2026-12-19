@@ -60,6 +60,10 @@ def dataset_signature(dataset):
 
 
 def evaluate_command(args):
+    if args.task != "classification":
+        from src.tasks import run_evaluate
+
+        return run_evaluate(args)
     from src.cli import load_config, load_model_checkpoint
     from src.data import build_dataloaders
     from src.training import seed_everything
@@ -139,7 +143,8 @@ def benchmark_command(args):
 
 def register_commands(subparsers):
     evaluate = subparsers.add_parser("evaluate", help="Evaluate all images in the chosen split")
-    evaluate.add_argument("--task", choices=["classification"], default="classification")
+    evaluate.add_argument("--task", choices=["classification", "colorization", "caption"], default="classification")
+    evaluate.add_argument("--beam_size", type=int, default=3)
     evaluate.add_argument("--checkpoint", required=True)
     evaluate.add_argument("--config")
     evaluate.add_argument("--split", choices=["val", "test"], default="test")
